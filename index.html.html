@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Termatch | بازی ریاضی هشتم</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Tahoma,"Segoe UI",sans-serif;background:#070910;color:#fff;overflow-x:hidden}
+body{direction:rtl}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.screen{min-height:100vh;position:relative}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));backdrop-filter:blur(17px);border:1px solid rgba(244,201,93,.38);box-shadow:0 24px 70px #0009,0 0 35px #d8a72d18}
+.primary,.secondary{padding:12px 20px;border-radius:14px;font-weight:900}
+.primary{background:linear-gradient(180deg,#ffe7a0,#f4c95d 65%,#c48a19);color:#17130b;box-shadow:inset 0 -4px 0 #986508,0 8px 25px #0007}
+.secondary{background:#ffffff0d;color:#fff;border:1px solid #ffffff25}
+.primary:hover,.secondary:hover{transform:translateY(-1px)}
+.primary:disabled,.secondary:disabled{opacity:.55;cursor:not-allowed}
+
+/* Intro */
+#intro{display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 115%,#d4a42e2b 0 12%,transparent 43%),linear-gradient(160deg,#13151c,#05060a 72%)}
+#intro:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff9 1px,transparent 1px);background-size:42px 42px;opacity:.08}
+.spot{position:absolute;width:32vw;height:32vw;border-radius:50%;filter:blur(5px);opacity:.17;background:#f7d26b;mix-blend-mode:screen;animation:pulse 4s infinite}
+.s1{top:-20%;left:-10%}.s2{top:-20%;right:-10%;animation-delay:1s}.s3{bottom:-22%;left:-10%;animation-delay:1.8s}.s4{bottom:-22%;right:-10%;animation-delay:2.5s}
+.party{position:absolute;inset:0;pointer-events:none}.party span{position:absolute;color:#f4c95d;font-size:clamp(22px,3vw,40px);animation:float 5s ease-in-out infinite}
+.party span:nth-child(1){top:14%;left:15%}.party span:nth-child(2){top:25%;right:12%;animation-delay:1s}.party span:nth-child(3){bottom:20%;left:18%;animation-delay:2s}.party span:nth-child(4){bottom:15%;right:20%;animation-delay:3s}
+.intro-card{width:min(620px,92vw);padding:42px 34px;text-align:center;border-radius:30px;position:relative;z-index:2}
+.logo{font-size:clamp(52px,10vw,92px);font-weight:950;color:#f4c95d;text-shadow:0 0 30px #f4c95d55}
+.tag{font-size:clamp(16px,3vw,23px);color:#eee;margin-bottom:28px}
+.intro-card label{display:block;text-align:right;color:#ddd;margin:10px 0 7px}
+#name{width:100%;padding:15px 18px;border-radius:15px;border:1px solid #ffffff33;background:#080a0f;color:#fff;outline:none}
+#name:focus{border-color:#f4c95d;box-shadow:0 0 0 3px #f4c95d18}
+.join{display:inline-block;margin:13px 0 25px;color:#f4c95d;text-decoration:none;border-bottom:1px dashed #f4c95d}
+.start{width:145px;height:145px;border-radius:50%;font-size:20px;font-weight:950;color:#17130a;background:radial-gradient(circle at 35% 25%,#fff7cb,#f4c95d 43%,#9f6b09 100%);box-shadow:inset 0 -11px 0 #805308,0 16px 35px #0008,0 0 38px #f4c95d33;transition:.15s}
+.start:hover{transform:translateY(-4px) scale(1.03)}.start:active{transform:translateY(4px);box-shadow:inset 0 -3px 0 #805308,0 5px 15px #0008}
+
+/* Game */
+#game{padding:15px;background:radial-gradient(circle at 50% 18%,#1c1e27,#07080d 67%)}
+#mute{position:fixed;left:14px;top:14px;z-index:100;background:#ffffff10;color:white;border:1px solid #ffffff22;border-radius:12px;padding:8px 11px}
+.hud{max-width:1180px;margin:auto;display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:10px;padding:11px;border-radius:18px}
+.hudbox{background:#ffffff08;border:1px solid #ffffff12;border-radius:13px;padding:9px 11px;text-align:center}
+.progress{height:8px;background:#ffffff12;border-radius:99px;overflow:hidden;margin-top:7px}.bar{height:100%;width:0;background:linear-gradient(90deg,#b97812,#ffe59b);transition:.45s}
+.game-wrap{max-width:1180px;margin:18px auto}
+.question-card{position:relative;border-radius:25px;padding:20px;text-align:center;min-height:520px}
+.level{display:inline-block;padding:7px 13px;border-radius:99px;background:#f4c95d18;color:#f4c95d;font-size:13px}
+.qtext{font-size:clamp(19px,3.5vw,31px);line-height:1.8;margin:12px auto;max-width:900px}
+.instruction{font-size:14px;color:#c8cbd3;margin:10px auto}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:820px;margin:18px auto}
+.choice{padding:16px;border-radius:15px;background:#ffffff03;color:#fff;border:1px solid #ffffff25;transition:.2s}
+.math-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}.choice.math-ltr,.ball{direction:ltr;unicode-bidi:isolate}
+.choice:hover{background:#f4c95d12;border-color:#f4c95d88}.choice.selected{background:#f4c95d1c;border-color:#f4c95d;box-shadow:0 0 20px #f4c95d17}
+#answerInput{width:min(680px,95%);padding:15px;border-radius:14px;border:1px solid #ffffff25;background:#080a0e;color:#fff;text-align:center;font-size:22px;direction:ltr}
+.board{min-height:310px;position:relative;margin:12px auto 6px;border-radius:23px;overflow:hidden;background:radial-gradient(circle at 50% 100%,#f4c95d12,transparent 48%),#0b0d13;border:1px solid #ffffff11}
+.board:after{content:"";position:absolute;left:8%;right:8%;bottom:10px;height:72px;background:radial-gradient(ellipse,#f4c95d1e,transparent 70%);filter:blur(9px);pointer-events:none}
+.ball{position:absolute;width:100px;height:100px;border-radius:50%;display:grid;place-items:center;padding:10px;text-align:center;font-size:19px;font-weight:950;color:#16130a;background:radial-gradient(circle at 30% 22%,#fff7c9,#f4c95d 48%,#996305);box-shadow:inset -8px -12px 18px #70460055,0 12px 28px #0009;z-index:3;user-select:none;touch-action:none;cursor:grab}
+.ball.dragging{cursor:grabbing;transform:scale(1.08);z-index:20;box-shadow:0 0 0 4px #fff8,0 0 35px #f4c95d99,inset -8px -12px 18px #70460055}
+.ball.correct-order{box-shadow:0 0 0 3px #9beaab,0 0 28px #9beaab66,inset -8px -12px 18px #70460055}
+.submit-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+#cancelInQuestion{position:absolute;left:12px;bottom:12px;z-index:10;padding:7px 12px;font-size:12px;border-radius:11px;opacity:.8}
+.timer-warning{animation:shake .28s linear 2}
+#time.danger{color:#ff9b7a!important}
+
+/* Feedback */
+.modal{position:fixed;inset:0;background:#000b;z-index:500;display:grid;place-items:center;padding:18px}
+.feedback{width:min(720px,95vw);padding:30px;border-radius:25px;text-align:center;position:relative}
+.feedback.good{border-color:#91eba0aa}.feedback.bad{border-color:#e9a07d88}
+.feedback h2{margin-top:0;font-size:clamp(25px,5vw,36px)}
+.feedback p{line-height:1.95;color:#e6e6eb}
+.final-reaction{font-size:46px;animation:bounce .8s ease-in-out infinite alternate}
+.feedback-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.auto-note{font-size:12px!important;color:#b8bec9!important;margin-top:14px}
+
+/* Result */
+#result{padding:24px 15px;background:radial-gradient(circle at 50% 0,#292317,#08090d)}
+.result-card{max-width:1120px;margin:auto;padding:28px;border-radius:28px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.stat{background:#ffffff09;padding:15px;border-radius:15px;text-align:center}.stat b{display:block;font-size:25px;color:#f4c95d;margin-top:5px}
+.scorebox{padding:14px;border-radius:17px;background:#f4c95d0b;border:1px solid #f4c95d20;line-height:2;margin:14px 0}
+.report{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.report section{background:#ffffff08;padding:18px;border-radius:18px}.report h3{color:#f4c95d;margin-top:0}
+.short-feedback{font-size:17px;line-height:2}
+.table-wrap{overflow:auto;border-radius:15px;border:1px solid #ffffff12;margin-top:18px}
+table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px;border-bottom:1px solid #ffffff10;text-align:right;vertical-align:top}th{color:#f4c95d;background:#ffffff08}
+.lesson{margin-top:18px;padding:20px;border-radius:18px;background:#f4c95d0b;border:1px solid #f4c95d25}.lesson h3{color:#f4c95d}
+.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.detail-panel{margin-top:16px}
+#moreFeedback{margin-top:8px}
+
+/* Exit */
+#exitScreen{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:22px;overflow:hidden;background:radial-gradient(circle at 18% 18%,#7c3aed55 0 10%,transparent 30%),radial-gradient(circle at 82% 78%,#06b6d455 0 10%,transparent 31%),linear-gradient(135deg,#09051a,#111936 48%,#071525)}
+#exitScreen:before,#exitScreen:after{content:"";position:absolute;border-radius:50%;filter:blur(4px);opacity:.7;animation:float 5s ease-in-out infinite}
+#exitScreen:before{width:180px;height:180px;left:8%;top:12%;background:#facc1555}
+#exitScreen:after{width:230px;height:230px;right:5%;bottom:4%;background:#22d3ee33;animation-delay:-2s}
+.exit-card{position:relative;z-index:2;width:min(730px,95vw);text-align:center;padding:40px 28px;border:1px solid #ffffff28;border-radius:32px;background:#ffffff0d;box-shadow:0 25px 80px #0008;backdrop-filter:blur(17px);animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+.exit-stars{font-size:24px;letter-spacing:9px;margin-bottom:12px}
+.exit-orb{width:112px;height:112px;margin:8px auto 16px;border-radius:50%;display:grid;place-items:center;font-size:62px;background:radial-gradient(circle at 35% 30%,#fffbd1,#facc15 45%,#f59e0b 75%,#7c2d12);box-shadow:0 0 20px #facc1577,0 0 70px #facc1538;animation:float 3.2s ease-in-out infinite}
+.exit-card h1{font-size:clamp(31px,6vw,54px);margin:5px 0 12px}.exit-main{font-size:clamp(21px,3.8vw,30px);font-weight:900}.exit-sub{font-size:18px;line-height:1.8;color:#dce6ff}.exit-message{display:inline-block;margin:9px auto 24px;padding:12px 22px;border-radius:999px;background:#facc1520;border:1px solid #facc1540;font-size:20px;font-weight:900}
+.exit-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.exit-actions button{min-width:190px}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}.piece{position:absolute;width:8px;height:14px;animation:fall 1.5s linear forwards}
+@keyframes fall{to{transform:translate(var(--x),100vh) rotate(700deg);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.13);opacity:.27}}
+@keyframes float{50%{transform:translateY(-15px) rotate(2deg)}}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes bounce{to{transform:translateY(-7px) scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+@media(max-width:760px){
+ .hud{grid-template-columns:1fr 1fr}.hud .wide{grid-column:1/-1}
+ .choice-grid{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .report{grid-template-columns:1fr}
+ .ball{width:88px;height:88px;font-size:16px}
+ .question-card{min-height:570px}
+}
+</style>
+</head>
+<body>
+
+<section id="intro" class="screen">
+ <div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="spot s4"></div>
+ <div class="party"><span>✦</span><span>◆</span><span>✧</span><span>◇</span></div>
+ <div class="intro-card glass">
+  <div class="logo">Termatch</div>
+  <div class="tag">بازی کن، فکر کن، یاد بگیر!</div>
+  <label for="name">نام و نام خانوادگی</label>
+  <input id="name" autocomplete="off" placeholder="" value="">
+  <a class="join" href="https://eitaa.com/Termatch" target="_blank" rel="noopener">عضویت در کانال ایتا</a><br>
+  <button id="start" class="start">شروع<br>بازی</button>
+ </div>
+</section>
+
+<section id="game" class="screen hidden">
+ <button id="mute" type="button">🔊 صدا</button>
+ <div class="hud glass">
+  <div class="hudbox">سؤال <b id="qnum">۱</b></div>
+  <div class="hudbox wide"><span id="level">دانستن</span><div class="progress"><div id="bar" class="bar"></div></div></div>
+  <div class="hudbox">امتیاز <b id="score">۰</b> · <span id="time">۲۰</span> ثانیه</div>
+ </div>
+ <div class="game-wrap">
+  <div class="question-card glass">
+   <span id="levelBadge" class="level">Knowing / دانستن</span>
+   <div id="qtext" class="qtext"></div>
+   <div id="interaction"></div>
+   <div id="instruction" class="instruction"></div>
+   <div id="board" class="board hidden"></div>
+   <div class="submit-row"><button id="submit" class="primary" type="button">ثبت پاسخ</button></div>
+   <button id="cancelInQuestion" class="secondary" type="button">انصراف</button>
+  </div>
+ </div>
+</section>
+
+<section id="result" class="screen hidden">
+ <div class="result-card glass">
+  <h1>گزارش یادگیری Termatch</h1>
+  <p id="studentResult"></p>
+  <div class="stats">
+   <div class="stat">امتیاز<b id="rscore">۰</b></div>
+   <div class="stat">صحیح<b id="rcorrect">۰</b></div>
+   <div class="stat">اصلاح‌شده<b id="rrevised">۰</b></div>
+   <div class="stat">خطای نهایی<b id="rwrong">۰</b></div>
+  </div>
+  <div class="progress"><div id="rbar" class="bar"></div></div>
+  <div class="scorebox" id="scoreBox"></div>
+  <section>
+   <h2>بازخورد کوتاه من</h2>
+   <div id="shortFeedback" class="short-feedback"></div>
+   <button id="moreFeedback" class="secondary" type="button">مشاهده بازخوردهای بیشتر</button>
+  </section>
+  <div id="detailPanel" class="detail-panel hidden">
+   <div class="report">
+    <section><h3>نقاط قوت من</h3><div id="strengths"></div></section>
+    <section><h3>نیاز به تمرین بیشتر</h3><div id="needs"></div></section>
+   </div>
+   <div class="lesson" id="lesson"></div>
+   <div class="table-wrap"><table><thead><tr><th>سطح</th><th>سؤال</th><th>پاسخ دانش‌آموز</th><th>پاسخ صحیح</th><th>نتیجه</th></tr></thead><tbody id="log"></tbody></table></div>
+  </div>
+  <div class="result-actions">
+   <button id="restartFinal" class="primary" type="button">بازی دوباره</button>
+   <button id="finishFinal" class="secondary" type="button">پایان بازی</button>
+  </div>
+ </div>
+</section>
+
+<div id="feedbackModal" class="modal hidden"><div id="feedback" class="feedback glass"></div></div>
+<div id="toast" class="toast"></div>
+<div id="confetti"></div>
+
+<div id="exitScreen" class="hidden">
+ <div class="exit-card">
+  <div class="exit-stars">✦ ⭐ ✦ 🚀 ✦ ⭐ ✦</div>
+  <div class="exit-orb">🌟</div>
+  <h1>فعلاً خداحافظ قهرمان!</h1>
+  <p class="exit-main">ماجراجویی تو هنوز تموم نشده...</p>
+  <p class="exit-sub">هر بار که برمی‌گردی، یک قدم به قهرمانی نزدیک‌تری! 🏆</p>
+  <div class="exit-message">ستاره باش و ستاره ساز! ⭐</div>
+  <div class="exit-actions">
+   <button id="exitReturnBtn" class="primary" type="button">🚀 ادامه بازی</button>
+   <button id="exitCloseBtn" class="secondary" type="button">فعلاً خداحافظ</button>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const fa=n=>String(n).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const toAscii=s=>String(s??"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/−/g,"-").replace(/[آإ]/g,"ا");
+let soundOn=true,audioCtx=null,ambientTimer=null,ambientOn=false,timer=null,current=null,currentStart=0;
+const state={
+ name:"",score:0,index:0,correct:0,revised:0,wrong:0,history:[],
+ attempts:1,selected:null,questionAttempt:1,roundNumber:0,usedIds:new Set(),roundIds:[],
+ boardDirty:true,boardPlaced:false
+};
+
+/* بانک سؤال: هر سؤال یک مفهوم مشخص دارد. انتخاب‌گر دور اجازه نمی‌دهد یک مفهوم دوبار در یک دور بیاید. */
+const bank=[
+ /* Knowing — choice */
+ {id:"K01",slot:"K",type:"choice",concept:"تشخیص جمله‌های متشابه",level:"Knowing",faLevel:"دانستن",text:"کدام دو جمله، متشابه‌اند؟",options:["۳x و ۵x","۳x و ۵x²","۲a و ۲b","x² و x"],answer:0,mis:{1:"توان متغیر باید یکسان باشد؛ x و x² متشابه نیستند.",2:"بخش حرفی باید یکسان باشد؛ a و b متفاوت‌اند.",3:"توان متغیرها یکسان نیست؛ x و x² متشابه نیستند."}},
+ {id:"K02",slot:"K",type:"choice",concept:"تشخیص ضریب",level:"Knowing",faLevel:"دانستن",text:"در جملهٔ «−۶p»، ضریب عددی کدام است؟",options:["−۶","۶","p","−p"],answer:0,mis:{1:"علامت منفی بخشی از ضریب است.",2:"p متغیر است، نه ضریب.",3:"−p خود جمله است، نه ضریب."}},
+ {id:"K03",slot:"K",type:"choice",concept:"تشخیص بخش حرفی",level:"Knowing",faLevel:"دانستن",text:"در جملهٔ «−۴a²»، بخش حرفی کدام است؟",options:["−۴","a","a²","۴a²"],answer:2,mis:{0:"−۴ ضریب عددی است.",1:"توان نیز بخشی از قسمت حرفی است.",3:"کل جمله را انتخاب کردی؛ سؤال بخش حرفی را می‌خواست."}},
+ {id:"K04",slot:"K",type:"choice",concept:"نقش توان در تشابه",level:"Knowing",faLevel:"دانستن",text:"کدام زوج متشابه نیستند؟",options:["۴m و −۲m","۵x² و ۳x²","۷y و −y","۲a و ۸a²"],answer:3,mis:{0:"هر دو جمله بخش حرفی m دارند.",1:"هر دو x² دارند.",2:"هر دو y با توان یک دارند.",3:"توان a در دو جمله متفاوت است."}},
+ {id:"K05",slot:"K",type:"choice",concept:"علامت ضریب",level:"Knowing",faLevel:"دانستن",text:"در جملهٔ «−۹b»، علامت ضریب کدام است؟",options:["مثبت","منفی","بدون علامت","علامت متغیر"],answer:1,mis:{0:"علامت منفی بخشی از ضریب است.",2:"این جمله ضریب منفی دارد.",3:"b متغیر است."}},
+ {id:"K06",slot:"K",type:"choice",concept:"عدد ثابت",level:"Knowing",faLevel:"دانستن",text:"کدام مورد یک جملهٔ ثابت است؟",options:["۵x","−۳y²","۷","۲a"],answer:2,mis:{0:"x دارد، پس ثابت نیست.",1:"y دارد.",3:"a دارد."}},
+ {id:"K07",slot:"K",type:"choice",concept:"تشخیص جمله‌های عبارت",level:"Knowing",faLevel:"دانستن",text:"در عبارت «۵x + ۳ − ۲x»، کدام‌ها جمله‌های دارای متغیرند؟",options:["۵x و −۲x","۵x و ۳","۳ و −۲x","هر سه"],answer:0,mis:{1:"۳ ثابت است.",2:"۳ ثابت است.",3:"همهٔ جمله‌ها متغیر ندارند."}},
+ {id:"K08",slot:"K",type:"choice",concept:"نوع جمله",level:"Knowing",faLevel:"دانستن",text:"کدام عبارت فقط از جمله‌های متشابه تشکیل شده است؟",options:["۲a + ۵a − a","x + x² + ۳x","۴m + ۲n − m","۷ + ۲y + ۱"],answer:0,mis:{1:"x و x² متشابه نیستند.",2:"m و n متفاوت‌اند.",3:"عدد ثابت و y متشابه نیستند."}},
+ /* Applying — balls */
+ {id:"B01",slot:"B",type:"balls",concept:"گروه‌بندی متشابه‌ها",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را جابه‌جا کن تا جمله‌های متشابه کنار هم قرار بگیرند؛ سپس عبارت را ساده کن: «۳y + ۴ − ۵y + ۲»",parts:["۳y","۴","−۵y","۲"],answer:"−۲y+۶",var:"y",mis:"جمله‌های y را یک گروه و ثابت‌ها را یک گروه کن؛ سپس حاصل ساده‌شده را بنویس."},
+ {id:"B02",slot:"B",type:"balls",concept:"ثابت‌ها و جمله‌های متغیر",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را جابه‌جا کن و جمله‌های متشابه را کنار هم بگذار؛ سپس «۲x + ۷ − x + ۳» را ساده کن.",parts:["۲x","۷","−x","۳"],answer:"x+۱۰",var:"x",mis:"۲x و −x را کنار هم و ۷ و ۳ را کنار هم قرار بده."},
+ {id:"B03",slot:"B",type:"balls",concept:"جمع ضرایب مثبت",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را مرتب کن؛ سپس «۴a − ۲ + ۳a + ۵» را ساده کن.",parts:["۴a","−۲","۳a","۵"],answer:"۷a+۳",var:"a",mis:"۴a و ۳a را یک گروه و ثابت‌های −۲ و ۵ را گروه دیگر کن."},
+ {id:"B04",slot:"B",type:"balls",concept:"ضرایب با علامت منفی",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را جابه‌جا کن؛ سپس «۶m + ۱ − ۲m + ۴» را ساده کن.",parts:["۶m","۱","−۲m","۴"],answer:"۴m+۵",var:"m",mis:"در ترکیب ضرایب، علامت −۲m را فراموش نکن."},
+ {id:"B05",slot:"B",type:"balls",concept:"هم‌ارزی بدون فرم استاندارد",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را هر طور که جمله‌های متشابه کنار هم قرار بگیرند بچین و سپس «۵x − ۱ + ۲ − ۷x» را ساده کن.",parts:["۵x","−۱","۲","−۷x"],answer:"۲−۲x",var:"x",mis:"هر ترتیب هم‌ارز پذیرفتنی است؛ فقط xها را کنار هم و ثابت‌ها را کنار هم قرار بده و حاصل را وارد کن."},
+ {id:"B06",slot:"B",type:"balls",concept:"تشخیص چند گروه",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را طوری مرتب کن که هم‌نوع‌ها کنار هم باشند؛ سپس «۸p + ۳ − ۲p − ۱» را ساده کن.",parts:["۸p","۳","−۲p","−۱"],answer:"۶p+۲",var:"p",mis:"دو جملهٔ p و دو ثابت داریم؛ هر گروه را جداگانه مرتب کن."},
+ {id:"B07",slot:"B",type:"balls",concept:"تغییر ترتیب جمع",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را مرتب کن؛ سپس «−۲t + ۶ + ۵t − ۱» را ساده کن.",parts:["−۲t","۶","۵t","−۱"],answer:"۳t+۵",var:"t",mis:"منفی بودن ضریب −۲t را هنگام جمع ضرایب حفظ کن."},
+ {id:"B08",slot:"B",type:"balls",concept:"ترکیب جمله‌های مشابه",level:"Applying",faLevel:"به‌کاربستن",text:"گوی‌ها را جابه‌جا کن؛ سپس «۹q − ۴ + q + ۱» را ساده کن.",parts:["۹q","−۴","q","۱"],answer:"۱۰q−۳",var:"q",mis:"۹q و q متشابه‌اند؛ −۴ و ۱ نیز ثابت‌های متشابه‌اند."},
+ /* Applying — choices */
+ {id:"A01",slot:"A",type:"choice",concept:"جمع و تفریق ضرایب",level:"Applying",faLevel:"به‌کاربستن",text:"عبارت «۵x − ۲ + ۳x + ۷» کدام است؟",options:["۸x−۵","۸x+۵","۲x+۵","۸x+۹"],answer:1,mis:{0:"−۲+۷ برابر ۵ است.",2:"۵x+۳x برابر ۸x است.",3:"ثابت‌ها را جداگانه ترکیب کن."}},
+ {id:"A02",slot:"A",type:"choice",concept:"جدا کردن ثابت از متغیر",level:"Applying",faLevel:"به‌کاربستن",text:"حاصل «۷z − ۳z + ۲» کدام است؟",options:["۴z+۲","۱۰z+۲","۴z−۲","۴z"],answer:0,mis:{1:"باید ۷−۳ را حساب کنی.",2:"ثابت ۲ مثبت باقی می‌ماند.",3:"ثابت ۲ حذف نمی‌شود."}},
+ {id:"A03",slot:"A",type:"choice",concept:"جای‌گذاری پس از ساده‌سازی",level:"Applying",faLevel:"به‌کاربستن",text:"اگر x=۲ باشد، مقدار «۳x + ۵x − ۴» چند است؟",options:["۱۲","۱۰","۸","۱۶"],answer:0,mis:{1:"ابتدا ۳x+۵x=۸x، سپس x=۲.",2:"۸x−۴ با x=۲ برابر ۱۲ است.",3:"جای‌گذاری را بعد از ساده‌سازی انجام بده."}},
+ {id:"A04",slot:"A",type:"choice",concept:"حفظ علامت ثابت",level:"Applying",faLevel:"به‌کاربستن",text:"«۲a + ۶ − ۵a + ۱» برابر است با:",options:["−۳a+۷","۷a−۳","−۳a+۵","۳a+۷"],answer:0,mis:{1:"ضرایب ۲ و −۵ را ترکیب کن.",2:"۶+۱ برابر ۷ است.",3:"۲a−۵a برابر −۳a است."}},
+ {id:"A05",slot:"A",type:"choice",concept:"مرتب‌سازی ذهنی",level:"Applying",faLevel:"به‌کاربستن",text:"«۴b + ۳ − b + ۲» کدام است؟",options:["۳b+۵","۵b+۱","۳b+۱","۴b+۵"],answer:0,mis:{1:"۴b−b=۳b است.",2:"۳+۲=۵ است.",3:"ضریب b بعد از ترکیب ۳ است."}},
+ {id:"A06",slot:"A",type:"choice",concept:"دسته‌بندی دوباره",level:"Applying",faLevel:"به‌کاربستن",text:"«۶c − ۲ + ۲c − ۵» برابر است با:",options:["۸c−۷","۴c−۷","۸c+۳","۶c−۷"],answer:0,mis:{1:"۶c+۲c=۸c است.",2:"−۲−۵=−۷ است.",3:"ضریب جملهٔ دوم c نیز باید لحاظ شود."}},
+ {id:"A07",slot:"A",type:"choice",concept:"ترکیب علامت‌های مثبت و منفی",level:"Applying",faLevel:"به‌کاربستن",text:"«−۳n + ۸ + ۵n − ۲» کدام است؟",options:["۲n+۶","−۸n+۶","۲n−۶","۸n+۶"],answer:0,mis:{1:"−۳+۵=۲ است.",2:"۸−۲=۶ است.",3:"ضرایب را با علامت خود ترکیب کن."}},
+ {id:"A08",slot:"A",type:"choice",concept:"جمله‌های غیرمتشابه",level:"Applying",faLevel:"به‌کاربستن",text:"کدام عبارت را نمی‌توان بیشتر ساده کرد؟",options:["۳x+۲x","۴a−a","۵m+۲n","۷p−۳p"],answer:2,mis:{0:"۳x و ۲x متشابه‌اند.",1:"۴a−a=۳a.",3:"۷p−۳p=۴p."}},
+ /* Reasoning Q4 fixed */
+ {id:"Q4",slot:"R",type:"choice",fixedQ4:true,concept:"استدلال دربارهٔ درستی ساده‌سازی",level:"Reasoning",faLevel:"استدلال",text:"دانش‌آموزی نوشته است: «۲x + ۳y − x + y = x + ۴y». آیا استدلال او درست است؟",options:["بله؛ چون ۲x−x=x و ۳y+y=۴y است.","بله؛ چون همهٔ ضرایب را می‌توان با هم جمع کرد.","خیر؛ چون x و y متشابه‌اند.","خیر؛ چون باید x و y را ضرب کنیم."],answer:0,explain:"بله. چون ۲x−x=x و ۳y+y=۴y است. پس حاصل x+۴y می‌شود.",mis:{1:"در اینجا فقط ضرایب جمله‌های متشابه ترکیب می‌شوند؛ x و y با هم جمع نمی‌شوند.",2:"x و y متغیرهای متفاوت‌اند و متشابه نیستند.",3:"برای این ساده‌سازی نیازی به ضرب نداریم."}},
+ {id:"R02",slot:"R",type:"choice",concept:"تشخیص استدلال معتبر",level:"Reasoning",faLevel:"استدلال",text:"کدام دلیل برای «۳a + ۲ − a + ۵ = ۲a + ۷» معتبر است؟",options:["۳a−a=۲a و ۲+۵=۷.","چون همهٔ جمله‌ها متشابه‌اند.","چون ۲+۵ باید ۷a شود.","چون a−a=a است."],answer:0,mis:{1:"عدد ثابت و جملهٔ a متشابه نیستند.",2:"حاصل ۲+۵ عدد ثابت ۷ است.",3:"a−a صفر است."},explain:"درست است؛ جمله‌های a را جداگانه و ثابت‌ها را جداگانه ترکیب می‌کنیم."},
+ {id:"R03",slot:"R",type:"choice",concept:"ارزیابی خطای علامت",level:"Reasoning",faLevel:"استدلال",text:"دانش‌آموز نوشته «۴x + ۳ − ۲x = ۶x + ۳». بهترین نقد کدام است؟",options:["اشتباه است؛ ۴x−۲x=۲x.","درست است؛ چون ۴+۲=۶.","اشتباه است؛ چون ۳ باید با x جمع شود.","درست است؛ چون همهٔ جمله‌ها متشابه‌اند."],answer:0,mis:{1:"علامت − قبل از ۲x باید در نظر گرفته شود.",2:"۳ ثابت است و با x متشابه نیست.",3:"ثابت و جملهٔ x متشابه نیستند."}},
+ {id:"R04",slot:"R",type:"choice",concept:"هم‌ارزی دو عبارت",level:"Reasoning",faLevel:"استدلال",text:"آیا «۲m + ۵ − ۳m + ۱» با «۵ + ۱ + ۲m − ۳m» هم‌ارز است؟",options:["بله؛ چون ترتیب جمع جابه‌جا شده ولی جمله‌ها همان‌اند.","خیر؛ چون ترتیب جمله‌ها باید ثابت بماند.","خیر؛ چون ۲m و −۳m را نمی‌توان ترکیب کرد.","بله؛ چون m و عدد ثابت متشابه‌اند."],answer:0,mis:{1:"خاصیت جابه‌جایی جمع اجازه تغییر ترتیب جمله‌ها را می‌دهد.",2:"۲m و −۳m متشابه‌اند و می‌توان آن‌ها را ترکیب کرد.",3:"m و عدد ثابت متشابه نیستند."}},
+ {id:"R05",slot:"R",type:"choice",concept:"تشخیص ساختار جمله‌ها",level:"Reasoning",faLevel:"استدلال",text:"کدام گزاره دربارهٔ «۵p − ۲p + ۴» درست است؟",options:["۳p+۴، چون ۵p−۲p=۳p و ۴ ثابت باقی می‌ماند.","۷p+۴، چون ۵+۲=۷.","۳p−۴، چون علامت ۴ تغییر می‌کند.","۳+۴p، چون p با عدد ترکیب می‌شود."],answer:0,mis:{1:"در اینجا ۵−۲ را حساب می‌کنیم.",2:"۴ مثبت باقی می‌ماند.",3:"p و عدد ثابت متشابه نیستند."}},
+ {id:"R06",slot:"R",type:"choice",concept:"تمایز جمله‌های غیرمتشابه",level:"Reasoning",faLevel:"استدلال",text:"چرا «۴a + ۲a²» را نمی‌توان به «۶a²» ساده کرد؟",options:["چون توان a در دو جمله متفاوت است.","چون ضرایب ۴ و ۲ هستند.","چون جمع همیشه باید به ضرب تبدیل شود.","چون a² عددی ثابت است."],answer:0,mis:{1:"برابر بودن ضریب کافی نیست؛ توان هم باید یکسان باشد.",2:"جمع جمله‌های جبری همیشه به ضرب تبدیل نمی‌شود.",3:"a² بخش حرفی است."}},
+ {id:"R07",slot:"R",type:"choice",concept:"توجیه جابه‌جایی",level:"Reasoning",faLevel:"استدلال",text:"کدام توضیح جابه‌جایی «۳x + ۵ − x + ۲» به «۵ + ۲ + ۳x − x» را توجیه می‌کند؟",options:["خاصیت جابه‌جایی جمع.","برابری متغیر x با عدد ۵.","جمع توان‌ها.","تغییر علامت بدون دلیل."],answer:0,mis:{1:"x و عدد ثابت یکسان نیستند.",2:"توانی در این جابه‌جایی تغییر نمی‌کند.",3:"علامت‌ها تغییر نکرده‌اند؛ ترتیب جمله‌ها تغییر کرده است."}},
+ {id:"R08",slot:"R",type:"choice",concept:"داوری بر اساس هم‌ارزی",level:"Reasoning",faLevel:"استدلال",text:"کدام گزینه بهترین دلیل است که «۵ − ۲x» و «−۲x + ۵» دو عبارت هم‌ارز هستند؟",options:["ترتیب جمله‌های یک جمع می‌تواند جابه‌جا شود بدون اینکه مقدار تغییر کند.","چون ۵ و −۲x جمله‌های متشابه‌اند.","چون علامت منفی حذف می‌شود.","چون هر دو فقط یک جمله دارند."],answer:0,mis:{1:"عدد ثابت و جملهٔ x متشابه نیستند.",2:"علامت منفی باید حفظ شود.",3:"هر عبارت دو جمله دارد."}},
+ /* Reasoning — balls */
+ {id:"RB01",slot:"RB",type:"balls",concept:"هم‌ارزی ریاضی و جابه‌جایی",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را طوری بچین که جمله‌های متشابه کنار هم باشند؛ سپس «۲x − ۵ + ۵x» را ساده کن. هر ترتیب ریاضیِ هم‌ارز پذیرفتنی است.",parts:["۲x","−۵","۵x"],answer:"۷x−۵",var:"x",mis:"ترتیب خاصی لازم نیست؛ کافی است پاسخ هم‌ارز باشد و جمله‌های x از هم جدا نباشند."},
+ {id:"RB02",slot:"RB",type:"balls",concept:"هم‌ارزی فرم غیر استاندارد",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را مرتب کن؛ سپس «−۲y + ۵ − ۳y» را ساده کن. فرم «۵ − ۵y» نیز می‌تواند پاسخ درست باشد.",parts:["−۲y","۵","−۳y"],answer:"۵−۵y",var:"y",mis:"در این سؤال فرم استاندارد تنها پاسخ نیست؛ «−۵y+۵» و «۵−۵y» هم‌ارزند."},
+ {id:"RB03",slot:"RB",type:"balls",concept:"ارزیابی هم‌ارزی با دو گروه",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را گروه‌بندی کن و سپس «۴a + ۲ − a + ۵» را ساده کن.",parts:["۴a","۲","−a","۵"],answer:"۳a+۷",var:"a",mis:"۴a و −a یک گروه و ۲ و ۵ گروه دیگرند."},
+ {id:"RB04",slot:"RB",type:"balls",concept:"علامت و هم‌ارزی",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را مرتب کن؛ سپس «۶m − ۴ + m + ۱» را ساده کن. پاسخ هم‌ارز مانند «۷m−۳» پذیرفته است.",parts:["۶m","−۴","m","۱"],answer:"۷m−۳",var:"m",mis:"در ترکیب ثابت‌ها، −۴+۱=−۳ را با علامت صحیح بنویس."},
+ {id:"RB05",slot:"RB",type:"balls",concept:"تفاوت ترتیب و مقدار",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را جابه‌جا کن؛ سپس «۳p + ۷ − ۵p − ۲» را ساده کن. «۵−۲p» و «−۲p+۵» هر دو هم‌ارزند.",parts:["۳p","۷","−۵p","−۲"],answer:"۵−۲p",var:"p",mis:"هدف، یافتن مقدار جبری است؛ ترتیب نمایش تنها در صورتی مهم است که هم‌ارزی از بین برود."},
+ {id:"RB06",slot:"RB",type:"balls",concept:"استدلال چندمرحله‌ای",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را گروه‌بندی کن و سپس «۸q − ۲ + q + ۳» را ساده کن.",parts:["۸q","−۲","q","۳"],answer:"۹q+۱",var:"q",mis:"۹q از ۸q+q و ۱ از −۲+۳ به‌دست می‌آید."},
+ {id:"RB07",slot:"RB",type:"balls",concept:"هم‌ارزی با ترتیب متفاوت",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را گروه‌بندی کن و سپس «۷r + ۲ − ۳r − ۵» را ساده کن؛ ترتیب هم‌ارز دیگری هم پذیرفته است.",parts:["۷r","۲","−۳r","−۵"],answer:"۴r−۳",var:"r",mis:"اول rها و بعد ثابت‌ها را گروه‌بندی کن؛ ترتیب نمایش نهایی می‌تواند متفاوت باشد."},
+ {id:"RB08",slot:"RB",type:"balls",concept:"استدلال دربارهٔ ثابت‌ها",level:"Reasoning",faLevel:"استدلال",text:"گوی‌ها را طوری بچین که هم‌نوع‌ها کنار هم باشند؛ سپس «۱۰s − ۶ + ۲s + ۱» را ساده کن.",parts:["۱۰s","−۶","۲s","۱"],answer:"۱۲s−۵",var:"s",mis:"۱۰s و ۲s را کنار هم و −۶ و ۱ را کنار هم قرار بده."}
+];
+
+let questions=[];
+
+function uniqueConceptPick(slot,usedConcepts,usedIds){
+ const pool=bank.filter(q=>q.slot===slot&&!usedIds.has(q.id)&&!usedConcepts.has(q.concept));
+ if(pool.length)return pool[Math.floor(Math.random()*pool.length)];
+ // If every concept in this slot has already appeared in earlier rounds,
+ // allow a new cycle only after every question in the whole bank is exhausted.
+ return null;
+}
+function chooseRound(){
+ const usedConcepts=new Set(),selected=[];
+ const slots=["K","B","A","R","RB"];
+ for(const slot of slots){
+   let q=uniqueConceptPick(slot,usedConcepts,state.usedIds);
+   if(!q){
+     // Never repeat a question/concept while any unused question remains.
+     // The explicit cycle reset is handled by startNewRound().
+     state.usedIds=new Set();
+     usedConcepts.clear();
+     selected.length=0;
+     for(const s of slots){
+       const candidate=bank.filter(x=>x.slot===s&&!usedConcepts.has(x.concept));
+       const pick=candidate[Math.floor(Math.random()*candidate.length)];
+       selected.push(pick);usedConcepts.add(pick.concept);state.usedIds.add(pick.id);
+     }
+     break;
+   }
+   selected.push(q);usedConcepts.add(q.concept);state.usedIds.add(q.id);
+ }
+ // No question is forced into a round: this removes the previous fixed Q4,
+ // which caused the same reasoning question to recur.
+ state.roundIds=selected.map(q=>q.id);
+ state.roundConcepts=[...usedConcepts];
+ questions=selected;
+}
+function startAmbient(){
+ if(ambientOn||!soundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=audioCtx||new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  ambientOn=true;
+  let i=0;const notes=[220,277.18,329.63,277.18,246.94,311.13,369.99,311.13];
+  function tick(){
+   if(!ambientOn)return;
+   const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type="sine";o.frequency.value=notes[i++%notes.length];
+   g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.025,now+.25);g.gain.exponentialRampToValueAtTime(.0001,now+1.9);
+   o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+2);
+   ambientTimer=setTimeout(tick,1900);
+  }
+  tick();
+ }catch(e){}
+}
+function stopAmbient(){ambientOn=false;if(ambientTimer)clearTimeout(ambientTimer);ambientTimer=null}
+function beep(kind="click"){
+ if(!soundOn)return;
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=kind==="wrong"?"sawtooth":"sine";
+  const seq=kind==="correct"?[523,659,784]:kind==="wrong"?[220,170]:kind==="time"?[180,130]:[330,440];
+  o.frequency.setValueAtTime(seq[0],now);seq.slice(1).forEach((f,i)=>o.frequency.setValueAtTime(f,now+(i+1)*.09));
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.12,now+.02);g.gain.exponentialRampToValueAtTime(.0001,now+.35);
+  o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+.38);
+ }catch(e){}
+}
+$("#mute").onclick=()=>{soundOn=!soundOn;$("#mute").textContent=soundOn?"🔊 صدا":"🔇 صدا";if(soundOn){startAmbient();beep()}else stopAmbient()};
+
+$("#start").addEventListener("click",startGame);
+$("#name").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
+
+function resetRoundCounters(){
+ clearInterval(timer);
+ if(state.usedIds.size>=bank.length) state.usedIds=new Set();state.score=0;state.index=0;state.correct=0;state.revised=0;state.wrong=0;state.history=[];state.attempts=1;state.selected=null;state.questionAttempt=1;state.boardDirty=true;state.boardPlaced=false;
+ chooseRound();
+}
+function startGame(){
+ state.name=$("#name").value.trim()||"قهرمان";
+ $("#name").value="";
+ resetRoundCounters();
+ $("#intro").classList.add("hidden");$("#result").classList.add("hidden");$("#game").classList.remove("hidden");$("#exitScreen").classList.add("hidden");
+ startAmbient();beep("correct");loadQuestion();
+}
+function restartRound(){
+ resetRoundCounters();$("#result").classList.add("hidden");$("#game").classList.remove("hidden");$("#exitScreen").classList.add("hidden");startAmbient();loadQuestion();
+}
+function formatQuestionText(text){
+  return String(text??"").replace(/«([^»]+)»/g,(m,x)=>`«<bdi class="math-ltr">${x}</bdi>»`);
+}
+function formatOptionText(text){
+  const s=String(text??"");
+  // Pure mathematical options must not be visually reversed by RTL layout.
+  if(/^[\s۰-۹0-9a-zA-Z²³⁻⁺+−×÷=()/.]+$/.test(s)) return `<bdi class="math-ltr">${s}</bdi>`;
+  return s;
+}
+function loadQuestion(){
+ clearInterval(timer);
+ current=questions[state.index];currentStart=performance.now();state.attempts=state.questionAttempt||1;state.selected=null;state.boardDirty=true;state.boardPlaced=false;
+ $("#qnum").textContent=fa(state.index+1);$("#score").textContent=fa(state.score);$("#level").textContent=current.faLevel;$("#levelBadge").textContent=current.level+" / "+current.faLevel;$("#bar").style.width=(state.index/questions.length*100)+"%";$("#qtext").innerHTML=formatQuestionText(current.text);$("#interaction").innerHTML="";$("#board").classList.add("hidden");$("#submit").disabled=false;$("#time").classList.remove("danger");
+ if(current.type==="choice")renderChoice();else renderBalls();
+ const seconds=current.type==="balls" ? (current.level==="Reasoning"?35:30) : (current.level==="Reasoning"?30:20);
+ runTimer(seconds);
+}
+function runTimer(seconds){
+ let left=seconds;$("#time").textContent=fa(left);
+ timer=setInterval(()=>{left--;$("#time").textContent=fa(Math.max(0,left));if(left<=5)$("#time").classList.add("danger");if(left<=3)$("#game .question-card").classList.add("timer-warning");
+  if(left<=0){clearInterval(timer);$("#game .question-card").classList.remove("timer-warning");timeoutAttempt()}
+ },1000);
+}
+function renderChoice(){
+ $("#instruction").textContent="برای انتخاب گزینه، کلیک یا لمس کنید.";
+ const d=document.createElement("div");d.className="choice-grid";
+ current.options.forEach((x,i)=>{const b=document.createElement("button");b.type="button";b.className="choice";b.innerHTML=formatOptionText(x);b.onclick=()=>{document.querySelectorAll(".choice").forEach(z=>z.classList.remove("selected"));b.classList.add("selected");state.selected=i;beep()};d.appendChild(b)});
+ $("#interaction").appendChild(d);
+}
+function renderBalls(){
+ $("#board").classList.remove("hidden");$("#instruction").textContent="گوی‌ها را با لمس یا کشیدن جابه‌جا کنید؛ جمله‌های متشابه را کنار هم قرار دهید و سپس حاصل ساده‌شده را بنویس.";
+ const board=$("#board");board.innerHTML="";
+ const cols=4;const rows=Math.ceil(current.parts.length/cols);board.style.minHeight=(rows*125+125)+"px";
+ current.parts.forEach((part,i)=>{const b=document.createElement("div");b.className="ball";b.innerHTML=`<bdi class="math-ltr">${part}</bdi>`;b.dataset.i=i;
+   const col=i%cols,row=Math.floor(i/cols);b.style.left=(cols===1?42:(10+col*25))+"%";b.style.top=(20+row*115)+"px";board.appendChild(b);enableDrag(b,board)});
+ const input=document.createElement("input");input.id="answerInput";input.inputMode="text";input.placeholder="حاصل ساده‌شده را بنویس";input.autocomplete="off";$("#interaction").appendChild(input);
+}
+function enableDrag(ball,board){
+ let dragging=false,ox=0,oy=0,moved=false;
+ ball.addEventListener("pointerdown",e=>{dragging=true;moved=false;ball.classList.add("dragging");ball.setPointerCapture(e.pointerId);const r=ball.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;beep()});
+ ball.addEventListener("pointermove",e=>{if(!dragging)return;moved=true;const br=board.getBoundingClientRect();let x=e.clientX-br.left-ox,y=e.clientY-br.top-oy;x=Math.max(4,Math.min(br.width-ball.offsetWidth-4,x));y=Math.max(4,Math.min(br.height-ball.offsetHeight-4,y));ball.style.left=x+"px";ball.style.top=y+"px"});
+ ball.addEventListener("pointerup",()=>{if(!dragging)return;dragging=false;ball.classList.remove("dragging");if(moved){state.boardPlaced=true;checkGroupingVisual();}});
+}
+function checkGroupingVisual(){
+  const board=$("#board"),balls=$$("#board .ball");
+  const items=balls.map(ball=>{
+    const r=ball.getBoundingClientRect(),br=board.getBoundingClientRect();
+    return {b:ball,x:r.left-br.left+r.width/2,y:r.top-br.top+r.height/2};
+  });
+  const rows=[],tolerance=52;
+  [...items].sort((x,y)=>x.y-y.y).forEach(item=>{
+    let row=rows.find(r=>Math.abs(r.y-item.y)<=tolerance);
+    if(!row){row={y:item.y,items:[]};rows.push(row);}
+    row.items.push(item);
+    row.y=row.items.reduce((s,v)=>s+v.y,0)/row.items.length;
+  });
+  rows.sort((x,y)=>x.y-y.y);
+  const ordered=rows.flatMap(r=>r.items.sort((x,y)=>x.x-y.x));
+  ordered.forEach((item,i)=>{
+    item.b.classList.toggle("correct-order",
+      i>0 && sameKind(current.parts[+item.b.dataset.i],current.parts[+ordered[i-1].b.dataset.i]));
+  });
+}
+function sameKind(a,b){
+ const na=toAscii(a).replace(/\s/g,""),nb=toAscii(b).replace(/\s/g,"");
+ const ma=na.match(/[a-zA-Z]+(?:\^(\d+))?/),mb=nb.match(/[a-zA-Z]+(?:\^(\d+))?/);
+ if(!ma&&!mb)return true;if(!ma||!mb)return false;
+ return ma[0].replace(/\^1/,"")===mb[0].replace(/\^1/,"");
+}
+function parseLinear(expr){
+ let s=toAscii(expr).replace(/\s/g,"").toLowerCase();if(!s)return null;
+ s=s.replace(/(\d)([a-z])/g,"$1*$2"); // only for internal concept, not eval
+ s=s.replace(/\+/g," +").replace(/-/g," -").trim();
+ if(s.startsWith("-"))s="- "+s.slice(1);else if(!s.startsWith("+"))s="+ "+s;
+ const tokens=s.match(/[+-]\s*[^+-]+/g);if(!tokens)return null;
+ let coeff=0,constant=0,varName=null;
+ for(let token of tokens){
+   token=token.trim();const sign=token[0]==="-"?-1:1;let body=token.slice(1).trim();let m=body.match(/^(\d*)\*?([a-z])(?:\^(\d+))?$/);
+   if(m){const power=m[3]?+m[3]:1;if(power!==1)return null;const c=m[1]?+m[1]:1; if(varName&&varName!==m[2])return null;varName=m[2];coeff+=sign*c;}
+   else if(/^\d+(?:\.\d+)?$/.test(body))constant+=sign*Number(body);else return null;
+ }
+ return {coeff,constant,varName};
+}
+function equivalentLinear(a,b){
+ const pa=parseLinear(a),pb=parseLinear(b);return !!pa&&!!pb&&pa.coeff===pb.coeff&&pa.constant===pb.constant&&(pa.varName||pb.varName?pa.varName===pb.varName:true);
+}
+function ballArrangementValid(){
+  const balls=$$("#board .ball");
+  if(balls.length!==current.parts.length)return false;
+
+  // Any mathematically valid grouping is accepted; there is no single required
+  // left-to-right sequence.
+  const board=$("#board");
+  const items=balls.map(ball=>{
+    const r=ball.getBoundingClientRect(), br=board.getBoundingClientRect();
+    return {i:+ball.dataset.i,x:r.left-br.left+r.width/2,y:r.top-br.top+r.height/2};
+  });
+
+  // Convert the visual positions into rows, then read each row left-to-right.
+  const rows=[], tolerance=52;
+  [...items].sort((x,y)=>x.y-y.y).forEach(item=>{
+    let row=rows.find(r=>Math.abs(r.y-item.y)<=tolerance);
+    if(!row){row={y:item.y,items:[]};rows.push(row);}
+    row.items.push(item);
+    row.y=row.items.reduce((s,v)=>s+v.y,0)/row.items.length;
+  });
+  rows.sort((x,y)=>x.y-y.y);
+  const ordered=rows.flatMap(r=>r.items.sort((x,y)=>x.x-y.x));
+
+  let lastKind=null;
+  const closedGroups=new Set();
+  for(const d of ordered){
+    const kind=termKind(current.parts[d.i]);
+    if(lastKind!==null && kind!==lastKind)closedGroups.add(lastKind);
+    if(closedGroups.has(kind))return false;
+    lastKind=kind;
+  }
+  return true;
+}
+function termKind(term){
+ const s=toAscii(term).replace(/\s/g,"");
+ const m=s.match(/[a-zA-Z]+(?:\^(\d+))?/);return m?m[0].replace(/\^1/,""):"CONST";
+}
+function getAnswer(){
+ if(current.type==="choice")return state.selected===null?"":current.options[state.selected];
+ const input=$("#answerInput");return input?input.value.trim():"";
+}
+function isCorrect(){
+ if(current.type==="choice")return state.selected===current.answer;
+ const ans=getAnswer();
+ if(!equivalentLinear(ans,current.answer))return false;
+ return true;
+}
+function submitAnswer(){
+ if(current.type==="choice"&&state.selected===null){toast("اول یک گزینه را انتخاب کن.");return}
+ if(current.type==="balls"){
+  const input=$("#answerInput");if(!input||!input.value.trim()){toast("ابتدا حاصل ساده‌شده را بنویس.");if(input)input.focus();return}
+  if(!ballArrangementValid()){
+    clearInterval(timer);
+    showFeedback(false,false,{arrangementOnly:true});
+    return;
+  }
+ }
+ clearInterval(timer);handleAttempt(getAnswer(),isCorrect(),false);
+}
+$("#submit").onclick=submitAnswer;
+
+function timeoutAttempt(){handleAttempt("پایان زمان",false,true)}
+function handleAttempt(ans,correct,timeoutFlag){
+ const retry=state.questionAttempt>1;
+ if(timeoutFlag)state.score=Math.max(0,state.score-1);
+ if(correct){
+  if(retry){state.revised++;state.score+=10}else{state.correct++;state.score+=20}
+  record(correct,ans,retry);showFeedback(true,retry,{timeoutPenalty:timeoutFlag});
+  return;
+ }
+ if(!retry){
+  state.questionAttempt=2;state.attempts=2;
+  showFeedback(false,false,{timeoutPenalty:timeoutFlag});
+  return;
+ }
+ state.wrong++;record(false,ans,true);
+ showFeedback(false,true,{finalWrong:true,timeoutPenalty:timeoutFlag});
+}
+function record(correct,ans,revised){
+ state.history.push({id:current.id,level:current.level,text:current.text,student:ans||"—",correctAnswer:current.type==="choice"?current.options[current.answer]:current.answer,correct,revised,concept:current.concept});
+}
+function showFeedback(ok,retry,meta={}){
+ const f=$("#feedback");f.className="feedback glass "+(ok?"good":"bad");
+ let title,detail;
+ if(meta.arrangementOnly){
+  title="🧩 گوی‌ها هنوز آماده نیستند!";
+  detail="حاصل ساده‌شده درست به نظر می‌رسد، اما قبل از ثبت پاسخ باید گوی‌های جمله‌های متشابه را کنار هم بچینی. ترتیب خاصی لازم نیست؛ هر چیدمان هم‌ارز پذیرفته می‌شود.";
+ }else if(ok){
+  title=retry?"🌟 عالی! با اصلاح به جواب رسیدی.":"🌟 گل کاشتی! پاسخ درست است.";
+  detail=current.explain||"جمله‌های متشابه را درست تشخیص دادی و ضرایب یا عددهای ثابت را به‌درستی ترکیب کردی.";
+ }else if(meta.timeoutPenalty){
+  title="⏰ فرصت تمام شد!";
+  detail="⏰ فرصت تمام شد! یک امتیاز از امتیاز شما کم شد.<br>حالا همین سؤال دوباره در اختیارت است تا یک فرصت دیگر برای حل آن داشته باشی.";
+ }else if(meta.finalWrong){
+  title="💡 این بار هم نیاز به تمرین بیشتر داری.";
+  detail=current.type==="choice"?(current.mis?.[state.selected]||"گزینه را دوباره با مفهوم سؤال مقایسه کن."):current.mis;
+ }else{
+  title="💡 یک فرصت برای بهتر فکر کردن!";
+  detail=current.type==="choice"?(current.mis?.[state.selected]||"به بخش حرفی، توان و علامت ضریب‌ها دقت کن."):current.mis;
+ }
+ let reaction=ok?"<div class='final-reaction'>🎉</div>":(meta.timeoutPenalty?"<div class='final-reaction'>⏰</div>":"");
+ f.innerHTML=reaction+"<h2>"+title+"</h2><p>"+detail+"</p><p style='color:#f4c95d'>مفهوم کلیدی: "+current.concept+"</p>";
+ if(meta.arrangementOnly){
+  f.innerHTML+="<div class='feedback-actions'><button class='primary' id='arrangementBtn' type='button'>برگشت و چیدن گوی‌ها</button><button class='secondary' id='feedbackCancelBtn' type='button'>انصراف</button></div>";
+  $("#feedbackModal").classList.remove("hidden");beep("wrong");
+  $("#arrangementBtn").onclick=()=>{$("#feedbackModal").classList.add("hidden");runTimer(current.type==="balls"?(current.level==="Reasoning"?35:30):(current.level==="Reasoning"?30:20));};
+  $("#feedbackCancelBtn").onclick=()=>{$("#feedbackModal").classList.add("hidden");showExit();};
+  return;
+ }
+ const isLastFinal=(state.index===questions.length-1 && (ok||meta.finalWrong));
+ const isSecondTimeout=(meta.finalWrong && meta.timeoutPenalty);
+ if(isSecondTimeout && !isLastFinal){
+  f.innerHTML+="<p class='auto-note'>➡️ سؤال بعدی در حال آماده شدن است...</p>";
+  $("#feedbackModal").classList.remove("hidden");beep("time");
+  setTimeout(()=>{ $("#feedbackModal").classList.add("hidden");state.index++;state.questionAttempt=1;loadQuestion(); },1700);
+  return;
+ }
+ if(isLastFinal){
+  f.innerHTML+="<p class='auto-note'>✨ نتیجه نهایی همین حالا آماده می‌شود...</p>";
+  $("#feedbackModal").classList.remove("hidden");if(ok)confetti(45);beep(ok?"correct":"wrong");
+  setTimeout(()=>{ $("#feedbackModal").classList.add("hidden");finishGame(); },2400);
+  return;
+ }
+ f.innerHTML+="<div class='feedback-actions'><button class='primary' id='feedbackBtn' type='button'>"+(ok||meta.finalWrong?"ادامه":"تلاش دوباره")+"</button><button class='secondary' id='feedbackCancelBtn' type='button'>انصراف</button></div>";
+ $("#feedbackModal").classList.remove("hidden");if(ok)confetti(Math.min(40,12+state.index*4));beep(ok?"correct":"wrong");
+ $("#feedbackBtn").onclick=()=>{$("#feedbackModal").classList.add("hidden");if(ok||meta.finalWrong){state.index++;state.questionAttempt=1;loadQuestion()}else loadRetry()};
+ $("#feedbackCancelBtn").onclick=()=>{$("#feedbackModal").classList.add("hidden");showExit()};
+}
+function loadRetry(){
+ clearInterval(timer);state.questionAttempt=2;state.attempts=2;currentStart=performance.now();state.selected=null;state.boardPlaced=false;
+ if(current.type==="choice"){$$(".choice").forEach(x=>x.classList.remove("selected"))}
+ if(current.type==="balls"){const input=$("#answerInput");if(input){input.value="";input.focus()};$$(".ball").forEach(b=>b.classList.remove("correct-order"))}
+ const seconds=current.type==="balls"?(current.level==="Reasoning"?35:30):(current.level==="Reasoning"?30:20);runTimer(seconds);
+}
+function toast(msg){const x=$("#toast");x.textContent=msg;x.classList.add("show");setTimeout(()=>x.classList.remove("show"),1900)}
+function confetti(n){const c=$("#confetti");c.innerHTML="";const arr=["#f4c95d","#fff","#9bd6ff","#b7efb2","#e9a07d"];for(let i=0;i<n;i++){const p=document.createElement("i");p.className="piece";p.style.left=Math.random()*100+"%";p.style.top="-20px";p.style.background=arr[i%arr.length];p.style.setProperty("--x",(Math.random()*260-130)+"px");p.style.animationDelay=Math.random()*.35+"s";c.appendChild(p)}setTimeout(()=>c.innerHTML="",1800)}
+
+function finishGame(){
+ clearInterval(timer);$("#game").classList.add("hidden");$("#feedbackModal").classList.add("hidden");$("#result").classList.remove("hidden");
+ $("#studentResult").textContent=state.name+"، این دور را با موفقیت به پایان رساندی.";
+ $("#rscore").textContent=fa(Math.max(0,state.score));$("#rcorrect").textContent=fa(state.correct);$("#rrevised").textContent=fa(state.revised);$("#rwrong").textContent=fa(state.wrong);$("#rbar").style.width="100%";
+ const conceptMap={};state.history.forEach(h=>{conceptMap[h.concept]??={ok:0,bad:0};h.correct?conceptMap[h.concept].ok++:conceptMap[h.concept].bad++});
+ const strong=Object.entries(conceptMap).filter(([,v])=>v.ok>v.bad).map(([k])=>k),need=Object.entries(conceptMap).filter(([,v])=>v.bad>=v.ok).map(([k])=>k);
+ const shortLines=[];
+ shortLines.push(strong.length?"در «"+strong.join("، ")+"» عملکرد خیلی خوبی داشتی.":"در این دور هنوز یک نقطه قوت پایدار ثبت نشده؛ با دور بعدی می‌توانی الگوهای موفقیتت را بیشتر کنی.");
+ shortLines.push(need.length?"در «"+need.join("، ")+"» به تکرار و تمرین هدفمند نیاز داری.":"در مفاهیم این دور، عملکردت متعادل و خوب بود.");
+ shortLines.push((state.revised>0?"اصلاح پاسخ پس از بازخورد نشان می‌دهد که توانستی از راهنمایی استفاده کنی.":"پاسخ‌های موفق در تلاش اول نشان می‌دهند که در بخشی از مفاهیم آمادگی خوبی داری."));
+ $("#shortFeedback").innerHTML=shortLines.map(x=>"<div>• "+x+"</div>").join("");
+ $("#scoreBox").innerHTML="<b>فرمول امتیازدهی</b><br>صحیح در تلاش اول: ۲۰ × "+state.correct+"<br>صحیح پس از اصلاح: ۱۰ × "+state.revised+"<br>غلط نهایی: ۰ × "+state.wrong+"<br>کسر زمان: ۱ امتیاز به ازای هر بار تمام شدن زمان<br><strong>امتیاز این دور: "+Math.max(0,state.score)+"</strong>";
+ $("#strengths").textContent=strong.length?"در «"+strong.join("، ")+"» قوی بودی.":"برای تثبیت نقاط قوت، نمونه‌های بیشتری از مفاهیم مختلف حل کن.";
+ $("#needs").textContent=need.length?"در «"+need.join("، ")+"» تمرین بیشتر پیشنهاد می‌شود.":"در این دور نیاز مشخصی به تمرین هدفمند ثبت نشد.";
+ $("#lesson").innerHTML=buildLesson(need);
+ $("#log").innerHTML=state.history.map(h=>"<tr><td>"+h.level+"</td><td>"+h.text+"</td><td>"+h.student+"</td><td>"+h.correctAnswer+"</td><td>"+(h.correct?(h.revised?"اصلاح‌شده":"درست"):"غلط نهایی")+"</td></tr>").join("");
+ $("#detailPanel").classList.add("hidden");$("#moreFeedback").textContent="مشاهده بازخوردهای بیشتر";
+}
+$("#moreFeedback").onclick=()=>{$("#detailPanel").classList.toggle("hidden");$("#moreFeedback").textContent=$("#detailPanel").classList.contains("hidden")?"مشاهده بازخوردهای بیشتر":"پنهان کردن بازخوردهای بیشتر"};
+
+function buildLesson(needs){
+ if(!needs.length)return "<h2>درسنامه کوتاه شخصی‌سازی‌شده</h2><p>در این دور خطای پرتکرار مشخصی ثبت نشد. برای تثبیت، چند عبارت جدید را با گروه‌بندی جمله‌های متشابه تمرین کن.</p>";
+ const map={
+ "تشخیص جمله‌های متشابه":["مفهوم: فقط جمله‌های دارای بخش حرفی و توان یکسان را می‌توان ترکیب کرد.","مثال: ۳x و −۵x متشابه‌اند، اما x و x² نه.","راهکار: قبل از جمع، متغیر و توان را مقایسه کن."],
+ "تشخیص ضریب":["مفهوم: در −۶p، ضریب عددی −۶ است.","نکته: علامت منفی بخشی از ضریب است.","راهکار: عددی را پیدا کن که در متغیر ضرب شده است."],
+ "نقش توان در تشابه":["مفهوم: برابر بودن متغیر کافی نیست؛ توان هم باید یکسان باشد.","مثال: ۴a و ۲a متشابه‌اند ولی ۴a و ۲a² نه.","راهکار: متغیر و توان را با هم بررسی کن."],
+ "هم‌ارزی بدون فرم استاندارد":["مفهوم: عبارت‌ها می‌توانند در ترتیب‌های متفاوت هم‌ارز باشند.","مثال: ۲x−۵ و −۵+۲x مقدار جبری یکسان دارند.","راهکار: هم‌ارزی ریاضی را معیار قرار بده، نه ظاهر عبارت."],
+ "علامت ضریب":["مفهوم: علامت منفی قبل از عدد یا جمله قرار می‌گیرد و بخشی از ضریب است.","مثال: −۲x نه ۲−x.","راهکار: هنگام جابه‌جایی یا ساده‌سازی، علامت را همراه جمله نگه دار."],
+ "هم‌ارزی ریاضی و جابه‌جایی":["خاصیت جابه‌جایی جمع اجازه می‌دهد ترتیب جمله‌ها تغییر کند.","مثال: ۲x−۵ و −۵+۲x هم‌ارزند.","راهکار: ابتدا گروه‌های متشابه را مشخص کن؛ سپس هم‌ارزی نهایی را بررسی کن."]
+ };
+ return "<h2>درسنامه کوتاه شخصی‌سازی‌شده</h2>"+needs.map(n=>"<article><h3>"+n+"</h3><p>"+(map[n]||["مفهوم اصلی را مرور کن و جمله‌های متشابه را پیش از ترکیب دسته‌بندی کن."]).join("<br>")+"</p></article>").join("");
+}
+
+function startNewRound(){
+ if(state.usedIds.size>=bank.length){
+   state.usedIds=new Set();
+   toast("چرخهٔ سؤال‌ها کامل شد؛ سؤال‌های چرخهٔ جدید از نو و بدون تکرار در همان چرخه انتخاب می‌شوند.");
+ }
+ restartRound();
+}
+function showExit(){
+ stopAmbient();$("#feedbackModal").classList.add("hidden");$("#game").classList.add("hidden");$("#result").classList.add("hidden");$("#exitScreen").classList.remove("hidden");
+ startExitMusic();
+}
+function startExitMusic(){
+ if(!soundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=audioCtx||new AC();if(audioCtx.state==="suspended")audioCtx.resume();
+  let i=0;const notes=[261.63,329.63,392,329.63,293.66,349.23];
+  let timerId;
+  function play(){const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.045,now+.2);g.gain.exponentialRampToValueAtTime(.0001,now+1.6);o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+1.75);timerId=setTimeout(play,1550)}
+  play();window.exitMusicStop=()=>clearTimeout(timerId);
+ }catch(e){}
+}
+function returnFromExit(){if(window.exitMusicStop)window.exitMusicStop();$("#exitScreen").classList.add("hidden");startAmbient();restartRound()}
+$("#exitReturnBtn").onclick=returnFromExit;
+$("#exitCloseBtn").onclick=()=>{if(window.exitMusicStop)window.exitMusicStop();stopAmbient();location.replace("about:blank")};
+$("#restartFinal").onclick=startNewRound;
+$("#finishFinal").onclick=showExit;
+$("#cancelInQuestion").onclick=showExit;
+
+window.addEventListener("load",()=>{
+ $("#start").focus();
+ // First focus only: audio still begins after the explicit user action.
+});
+</script>
+
+<script>
+window.__termatchTest={
+ getQuestions:()=>questions.map(q=>({id:q.id,type:q.type,concept:q.concept,level:q.level,text:q.text,answer:q.answer,fixedQ4:!!q.fixedQ4})),
+ getState:()=>({score:state.score,index:state.index,correct:state.correct,revised:state.revised,wrong:state.wrong,roundIds:[...state.roundIds]}),
+ getUsedIds:()=>[...state.usedIds]
+};
+</script>
+</body>
+</html>
